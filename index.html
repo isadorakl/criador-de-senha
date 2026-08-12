@@ -1,28 +1,24 @@
-name: Gerador de Senha
+ame: Gerador de Senha
 
-# Este workflow será acionado manualmente pelo botão "Run workflow" no GitHub
 on:
   workflow_dispatch:
 
 jobs:
   gerar-senha:
-    runs-on: ubuntu-latest  # Executa o job em uma máquina Ubuntu mais recente
+    runs-on: ubuntu-latest
     steps:
-      - name: Gerar senha aleatória
+      - name: Gerar senha aleatória com OpenSSL
         id: senha
         run: |
-          # Gera uma senha de 16 caracteres usando /dev/urandom
-          # A linha faz o seguinte:
-          # 1. head /dev/urandom: lê bytes aleatórios
-          # 2. tr -dc 'A-Za-z0-9!@#$%^&*()_+[]{}|;:,.<>?': filtra apenas os caracteres desejados
-          # 3. fold -w 16: divide a saída em linhas de 16 caracteres
-          # 4. head -n 1: pega a primeira linha (uma senha de 16 caracteres)
-          senha=$(head /dev/urandom | tr -dc 'A-Za-z0-9!@#$%^&*()_+[]{}|;:,.<>?' | fold -w 16 | head -n 1)
+          # Gera uma senha de 16 caracteres usando openssl
+          senha=$(openssl rand -base64 12)
           
-          # Armazena a senha na saída do passo para uso posterior
+          # Opcional: remover caracteres especiais ou ajustar o comprimento
+          # Aqui, vamos pegar os primeiros 16 caracteres e remover caracteres indesejados
+          senha=$(echo "$senha" | tr -dc 'A-Za-z0-9' | head -c 16)
+          
           echo "senha=$senha" >> $GITHUB_OUTPUT
 
       - name: Exibir a senha gerada
         run: |
-          # Exibe a senha no log do GitHub Actions
           echo "Senha gerada: ${{ steps.senha.outputs.senha }}"
